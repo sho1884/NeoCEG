@@ -10,54 +10,43 @@ interface Example {
 }
 
 interface Rule {
-  effect: string;
+  node: string;
   expression: Expression;
   factors: string[];
   examples: Example[];
 }
 
-function collectCauses(model: LogicalModel, expression: Expression, visited: Set<string>, causes: Set<string>) {
+function collectFactors(expression: Expression, factors: Set<string>) {
   switch (expression.type) {
+    case 'ref':
+      factors.add(expression.name);
+      break;
     case 'not':
-      collectCauses(model, expression.operand, visited, causes);
+      collectFactors(expression.operand, factors);
       break;
     case 'and':
     case 'or':
-      for (const operand of expression.operands) {
-        collectCauses(model, operand, visited, causes);
-      }
+      for (const operand of expression.operands) collectFactors(operand, factors);
       break;
-    case 'ref': {
-      if (visited.has(expression.name)) return;
-      visited.add(expression.name);
-      const node = model.nodes.get(expression.name);
-      if (!node) return;
-      if (node.expression) {
-        collectCauses(model, node.expression, visited, causes);
-      } else {
-        causes.add(node.name);
-      }
-      break;
-    }
   }
 }
 
 export function buildExampleMap(model: LogicalModel, table: DecisionTable): Rule[] {
   const conditions = table.conditions.filter((condition) => !condition.excluded);
-  return table.effectIds.flatMap((effect) => {
-    const expression = model.nodes.get(effect)?.expression;
+  return [...table.intermediateIds, ...table.effectIds].flatMap((node) => {
+    const expression = model.nodes.get(node)?.expression;
     if (!expression) return [];
 
-    const causes = new Set<string>();
-    collectCauses(model, expression, new Set([effect]), causes);
-    const factors = table.causeIds.filter((cause) => causes.has(cause));
+    const references = new Set<string>();
+    collectFactors(expression, references);
+    const factors = [...references];
     const seen = new Set<string>();
     const examples: Example[] = [];
     for (const condition of conditions) {
-      const outcome = condition.values.get(effect)?.toUpperCase();
+      const outcome = condition.values.get(node)?.toUpperCase();
       if (outcome !== 'T' && outcome !== 'F') continue;
 
-      const levels = factors.map((cause) => condition.values.get(cause));
+      const levels = factors.map((factor) => condition.values.get(factor));
       if (!levels.every((level): level is TruthValue => level !== undefined)) continue;
       const normalized = levels.map((level) => level.toUpperCase() as Level);
       const key = JSON.stringify([normalized, outcome]);
@@ -65,6 +54,6 @@ export function buildExampleMap(model: LogicalModel, table: DecisionTable): Rule
       seen.add(key);
       examples.push({ conditionId: condition.id, levels: normalized, outcome });
     }
-    return [{ effect, expression, factors, examples }];
+    return [{ node, expression, factors, examples }];
   });
 }

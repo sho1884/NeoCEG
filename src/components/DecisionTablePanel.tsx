@@ -1621,7 +1621,6 @@ export default function DecisionTablePanel({
   const [panelExpanded, setIsExpanded] = useState(true);
   const isExpanded = mapBelow || panelExpanded;
   const [selectedTab, setSelectedTab] = useState<Exclude<TabType, 'exampleMap'>>('decision');
-  const [exampleStory, setExampleStory] = useState(initialStory);
   const activeTab = mapBelow ? 'exampleMap' : selectedTab;
   const setActiveTab = (tab: Exclude<TabType, 'exampleMap'>) => {
     setSelectedTab(tab);
@@ -1822,7 +1821,7 @@ export default function DecisionTablePanel({
 
   const exampleMap = (
     <ExampleMapPanel model={logicalModel} table={table} labels={nodeLabels}
-      story={exampleStory} onStoryChange={setExampleStory} />
+      story={initialStory} />
   );
 
   if (table.causeIds.length === 0 && !mapBelow) {
