@@ -34,7 +34,7 @@ export default function ExampleMapPanel({ model, table, labels, story }: Props) 
             <section className="example-map-column" key={node}
               aria-label={`ルール ${index + 1} / Rule ${index + 1}`}>
               {rule}
-              {examples.length === 0 && <p>表示できる実例がありません。 / No examples to display.</p>}
+              {examples.length === 0 && <p>既存のテスト条件に、一つの因子で結果が変わる実例の対がありません。 / Existing test conditions have no pair with a one-factor outcome change.</p>}
               {examples.map(({ conditionId, levels: values, outcome }) => (
                 <article className="example-map-example" key={conditionId}>
                   <dl>

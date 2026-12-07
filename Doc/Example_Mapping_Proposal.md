@@ -28,6 +28,6 @@ Place the yellow story card above the blue rule cards. Place green example cards
 
 ## Prototype Scope / 試作範囲
 
-Use the layout controls to compare the map in the graph area or in the decision-table panel. Open the app with `?sample=admission` to load the existing admission-fee model. The map is a viewer. Each intermediate or effect node with a definition has one blue card. Green cards show the levels of the factors referenced directly in that definition, together with the node's outcome. The viewer uses existing non-excluded test conditions with determinate outcomes and collapses identical projections.
+Use the layout controls to compare the map in the graph area or in the decision-table panel. Open the app with `?sample=admission` to load the existing admission-fee model. The map is a viewer. Each intermediate or effect node with a definition has one blue card. Green cards show the levels of the factors referenced directly in that definition, together with the node's outcome. The viewer uses existing non-excluded test conditions with determinate outcomes and collapses identical projections. Display an example when an existing example differs in exactly one definite factor and has the opposite outcome.
 
-表示切り替えで、グラフの位置にマップを出す案と、下段に出す案を比較する。アプリを `?sample=admission` 付きで開くと、既存の入場料モデルを読み込む。マップは閲覧用とする。青カードは定義を持つ中間ノード・結果ノードごとに1枚とし、緑カードにはその定義が直接参照する因子の水準と、対象ノードの結果を示す。除外されていない既存テスト条件のうち、結果が確定しているものを使い、同じ表示になる実例は1枚にまとめる。
+表示切り替えで、グラフの位置にマップを出す案と、下段に出す案を比較する。アプリを `?sample=admission` 付きで開くと、既存の入場料モデルを読み込む。マップは閲覧用とする。青カードは定義を持つ中間ノード・結果ノードごとに1枚とし、緑カードにはその定義が直接参照する因子の水準と、対象ノードの結果を示す。除外されていない既存テスト条件のうち、結果が確定しているものを使い、同じ表示になる実例は1枚にまとめる。確定した水準が一つだけ異なり、結果が逆になる既存の実例と対にできるものを表示する。

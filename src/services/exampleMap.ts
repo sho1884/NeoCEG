@@ -54,6 +54,15 @@ export function buildExampleMap(model: LogicalModel, table: DecisionTable): Rule
       seen.add(key);
       examples.push({ conditionId: condition.id, levels: normalized, outcome });
     }
-    return [{ node, expression, factors, examples }];
+    const contrastingExamples = examples.filter(({ levels, outcome }) => {
+      const oppositeOutcome = outcome === 'T' ? 'F' : 'T';
+      return levels.some((level, index) => {
+        if (level !== 'T' && level !== 'F') return false;
+        const compared = [...levels];
+        compared[index] = level === 'T' ? 'F' : 'T';
+        return seen.has(JSON.stringify([compared, oppositeOutcome]));
+      });
+    });
+    return [{ node, expression, factors, examples: contrastingExamples }];
   });
 }
