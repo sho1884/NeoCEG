@@ -5,16 +5,34 @@ import DecisionTablePanel from './components/DecisionTablePanel';
 import { useGraphStore } from './stores/graphStore';
 import { parseLogicalDSL } from './services/logicalDslParser';
 import { applyLogicalModelToStore } from './services/modelConverter';
+import admissionSample from '../Verification/TDD/graphs/17_admission_fee.nceg?raw';
 import './App.css';
+
+const layouts = [
+  ['graph', 'グラフ / Graph'],
+  ['upper', 'マップを上段に / Map above'],
+  ['lower', 'マップを下段に / Map below'],
+] as const;
+
+type Layout = (typeof layouts)[number][0];
 
 function App() {
   const canUndo = useGraphStore((s) => s.canUndo);
   const [fileError, setFileError] = useState<string | null>(null);
 
-  // Load ?file= URL parameter on startup
+  const isAdmissionDemo = new URLSearchParams(window.location.search).get('sample') === 'admission';
+  const [layout, setLayout] = useState<Layout>(isAdmissionDemo ? 'upper' : 'graph');
+  const [mapArea, setMapArea] = useState<HTMLDivElement | null>(null);
+
+  // Load a bundled sample or a file URL on startup.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const fileUrl = params.get('file');
+    if (isAdmissionDemo) {
+      const result = parseLogicalDSL(admissionSample);
+      if (result.success) applyLogicalModelToStore(result.model);
+      return;
+    }
     if (!fileUrl) return;
 
     // Security: HTTPS only
@@ -41,7 +59,7 @@ function App() {
       .catch((err) => {
         setFileError(`Failed to load file: ${err.message}`);
       });
-  }, []);
+  }, [isAdmissionDemo]);
 
   useEffect(() => {
     if (!canUndo) return;
@@ -71,11 +89,24 @@ function App() {
           >✕</button>
         </div>
       )}
+      <div className="layout-selector" role="group" aria-label="表示配置 / View layout">
+        {layouts.map(([id, label]) => (
+          <button key={id} type="button" aria-pressed={layout === id} onClick={() => setLayout(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
       <main className="app-main">
-        <div className="graph-area">
+        <div className="graph-area" hidden={layout === 'upper'}>
           <GraphCanvas />
         </div>
-        <DecisionTablePanel />
+        <div className="graph-area example-map-area" hidden={layout !== 'upper'} ref={setMapArea} />
+        <DecisionTablePanel
+          mapTarget={layout === 'upper' ? mapArea : null}
+          mapBelow={layout === 'lower'}
+          onLeaveMapBelow={() => setLayout('graph')}
+          initialStory={isAdmissionDemo ? '入場料金を決める / Determine admission fees' : ''}
+        />
       </main>
     </div>
   );

@@ -28,9 +28,9 @@ Place the yellow story card above the blue rule cards. Place green example cards
 
 ## Prototype Scope / 試作範囲
 
-Open **Example Map** in the decision-table panel. The prototype uses one card per effect with a definition, and finds relevant input factors by following the definition through intermediate nodes. It projects the existing non-excluded test conditions onto those factors and the effect, and collapses identical projections. It shows examples with a determinate outcome. Story text is held in the page until reload.
+Use the layout controls to compare the map in the graph area or in the decision-table panel. Open the app with `?sample=admission` to load the existing admission-fee model. The prototype uses one card per effect with a definition, and finds relevant input factors by following the definition through intermediate nodes. It projects the existing non-excluded test conditions onto those factors and the effect, and collapses identical projections. It shows examples with a determinate outcome. Story text is held in the page until reload.
 
-デシジョンテーブルパネルの **Example Map** から開く。試作では定義を持つ結果ノードにつき青カードを1枚置き、その定義を中間ノードまでたどって入力因子を求める。除外されていない既存テスト条件から該当する因子と結果を取り出し、同じ表示になる実例は1枚にまとめる。期待結果が確定した実例を対象とする。ストーリーの入力はページの再読み込みまで保持する。
+表示切り替えで、グラフの位置にマップを出す案と、下段に出す案を比較する。アプリを `?sample=admission` 付きで開くと、既存の入場料モデルを読み込む。試作では定義を持つ結果ノードにつき青カードを1枚置き、その定義を中間ノードまでたどって入力因子を求める。除外されていない既存テスト条件から該当する因子と結果を取り出し、同じ表示になる実例は1枚にまとめる。期待結果が確定した実例を対象とする。ストーリーの入力はページの再読み込みまで保持する。
 
 For the production design, determine how to represent multiple business rules for one effect, how to present cases whose outcomes are indeterminate, and how to persist the story with the model.
 

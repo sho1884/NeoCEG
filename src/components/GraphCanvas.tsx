@@ -683,7 +683,7 @@ function GraphCanvasInner() {
           />
         </ReactFlow>
       {/* Welcome panel */}
-      {showWelcome && <WelcomePanel onClose={() => setShowWelcome(false)} />}
+      {showWelcome && storeNodes.length === 0 && <WelcomePanel onClose={() => setShowWelcome(false)} />}
       {/* Context menu */}
       {contextMenu && (
         <ContextMenu

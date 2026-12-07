@@ -6,6 +6,7 @@
  */
 
 import { useMemo, useState, useRef, useCallback, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import ExampleMapPanel from './ExampleMapPanel';
 import { useGraphStore } from '../stores/graphStore';
 import { useUIStore } from '../stores/uiStore';
@@ -1607,10 +1608,25 @@ function ExportButton({ label, onClick }: { label: string; onClick: () => void }
 // Main Panel
 // =============================================================================
 
-export default function DecisionTablePanel() {
-  const [isExpanded, setIsExpanded] = useState(true);
-  const [activeTab, setActiveTab] = useState<TabType>('decision');
-  const [exampleStory, setExampleStory] = useState('');
+interface DecisionTablePanelProps {
+  mapTarget: HTMLDivElement | null;
+  mapBelow: boolean;
+  onLeaveMapBelow: () => void;
+  initialStory: string;
+}
+
+export default function DecisionTablePanel({
+  mapTarget, mapBelow, onLeaveMapBelow, initialStory,
+}: DecisionTablePanelProps) {
+  const [panelExpanded, setIsExpanded] = useState(true);
+  const isExpanded = mapBelow || panelExpanded;
+  const [selectedTab, setSelectedTab] = useState<Exclude<TabType, 'exampleMap'>>('decision');
+  const [exampleStory, setExampleStory] = useState(initialStory);
+  const activeTab = mapBelow ? 'exampleMap' : selectedTab;
+  const setActiveTab = (tab: Exclude<TabType, 'exampleMap'>) => {
+    setSelectedTab(tab);
+    if (mapBelow) onLeaveMapBelow();
+  };
   const displayMode = useUIStore((s) => s.displayMode);
   const setDisplayMode = useUIStore((s) => s.setDisplayMode);
   const [warningMessage, setWarningMessage] = useState<string | null>(null);
@@ -1804,9 +1820,13 @@ export default function DecisionTablePanel() {
     return serializeLogicalModel(logicalModel);
   }, [logicalModel]);
 
-  // Don't show panel if no causes
-  if (table.causeIds.length === 0) {
-    return null;
+  const exampleMap = (
+    <ExampleMapPanel model={logicalModel} table={table} labels={nodeLabels}
+      story={exampleStory} onStoryChange={setExampleStory} />
+  );
+
+  if (table.causeIds.length === 0 && !mapBelow) {
+    return mapTarget ? createPortal(exampleMap, mapTarget) : null;
   }
 
   return (
@@ -1821,6 +1841,7 @@ export default function DecisionTablePanel() {
         transition: isExpanded ? 'none' : 'height 0.2s ease',
       }}
     >
+      {mapTarget && createPortal(exampleMap, mapTarget)}
       {/* Resize Handle */}
       {isExpanded && (
         <div
@@ -1857,7 +1878,7 @@ export default function DecisionTablePanel() {
           borderBottom: isExpanded ? '1px solid #ccc' : 'none',
           cursor: 'pointer',
         }}
-        onClick={() => setIsExpanded(!isExpanded)}
+        onClick={() => mapBelow ? onLeaveMapBelow() : setIsExpanded(!isExpanded)}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           {/* Tabs */}
@@ -1874,12 +1895,7 @@ export default function DecisionTablePanel() {
             >
               {TAB_LABELS.coverage}
             </TabButton>
-            <TabButton
-              active={activeTab === 'exampleMap'}
-              onClick={() => setActiveTab('exampleMap')}
-            >
-              Example Map
-            </TabButton>
+            {mapBelow && <TabButton active onClick={() => setIsExpanded(true)}>Example Map</TabButton>}
             <TabButton
               active={activeTab === 'compare'}
               onClick={() => setActiveTab('compare')}
@@ -2167,10 +2183,7 @@ export default function DecisionTablePanel() {
           {activeTab === 'skeleton' && (
             <PseudoCodeView skeletonText={skeletonResult ? skeletonResult.text : null} />
           )}
-          {activeTab === 'exampleMap' && (
-            <ExampleMapPanel model={logicalModel} table={table} labels={nodeLabels}
-              story={exampleStory} onStoryChange={setExampleStory} />
-          )}
+          {mapBelow && exampleMap}
           {activeTab === 'ncegLanguage' && (
             <ExportView dslText={dslText} />
           )}
