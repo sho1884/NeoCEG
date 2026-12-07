@@ -6,6 +6,7 @@
  */
 
 import { useMemo, useState, useRef, useCallback, useEffect } from 'react';
+import ExampleMapPanel from './ExampleMapPanel';
 import { useGraphStore } from '../stores/graphStore';
 import { useUIStore } from '../stores/uiStore';
 import { graphToLogical, applyLogicalModelToStore } from '../services/modelConverter';
@@ -53,7 +54,7 @@ import {
   VALIDITY_MESSAGES,
 } from '../constants/messages';
 
-type TabType = 'decision' | 'coverage' | 'compare' | 'skeleton' | 'ncegLanguage';
+type TabType = 'decision' | 'coverage' | 'compare' | 'skeleton' | 'ncegLanguage' | 'exampleMap';
 
 // =============================================================================
 // Value Display
@@ -1609,6 +1610,7 @@ function ExportButton({ label, onClick }: { label: string; onClick: () => void }
 export default function DecisionTablePanel() {
   const [isExpanded, setIsExpanded] = useState(true);
   const [activeTab, setActiveTab] = useState<TabType>('decision');
+  const [exampleStory, setExampleStory] = useState('');
   const displayMode = useUIStore((s) => s.displayMode);
   const setDisplayMode = useUIStore((s) => s.setDisplayMode);
   const [warningMessage, setWarningMessage] = useState<string | null>(null);
@@ -1871,6 +1873,12 @@ export default function DecisionTablePanel() {
               onClick={() => setActiveTab('coverage')}
             >
               {TAB_LABELS.coverage}
+            </TabButton>
+            <TabButton
+              active={activeTab === 'exampleMap'}
+              onClick={() => setActiveTab('exampleMap')}
+            >
+              Example Map
             </TabButton>
             <TabButton
               active={activeTab === 'compare'}
@@ -2158,6 +2166,10 @@ export default function DecisionTablePanel() {
           )}
           {activeTab === 'skeleton' && (
             <PseudoCodeView skeletonText={skeletonResult ? skeletonResult.text : null} />
+          )}
+          {activeTab === 'exampleMap' && (
+            <ExampleMapPanel model={logicalModel} table={table} labels={nodeLabels}
+              story={exampleStory} onStoryChange={setExampleStory} />
           )}
           {activeTab === 'ncegLanguage' && (
             <ExportView dslText={dslText} />
